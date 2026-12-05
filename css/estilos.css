@@ -1,6 +1,3 @@
-/* ═══════════════════════════════════════════
-   1. RESET Y VARIABLES
-   ═══════════════════════════════════════════ */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -8,41 +5,38 @@
 }
 
 :root {
-    --azul:        #1f64b5;
-    --azul-hover:  #174d8c;
-    --rojo:        #dc3545;
-    --rojo-hover:  #b02a37;
-    --verde:       #198754;
-    --gris-texto:  #444;
-    --gris-borde:  #e0e0e0;
-    --gris-fondo:  #f4f6f9;
-    --blanco:      #ffffff;
+    --fondo: #f3f6fb;
+    --blanco: #ffffff;
+    --texto: #29364f;
+    --texto-secundario: #52617a;
+    --borde: #e0e6f1;
+    --foco: #526da5;
+    --azul: #d8e8ff;
+    --azul-hover: #c6dcfb;
+    --azul-texto: #243f68;
+    --lavanda: #ece3fb;
+    --lavanda-hover: #e2d4f7;
+    --lavanda-texto: #4d386c;
+    --rosa: #f9e0e9;
+    --rosa-hover: #f3cddc;
+    --rosa-texto: #763449;
+    --menta: #dff5e9;
+    --menta-texto: #245942;
 }
 
-/* ═══════════════════════════════════════════
-   2. BASE
-   ═══════════════════════════════════════════ */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--gris-fondo);
-    color: var(--gris-texto);
+    background-color: var(--fondo);
+    color: var(--texto);
     line-height: 1.5;
     min-height: 100vh;
 }
 
-h1, h2 {
-    color: #1a1a1a;
-}
-
-/* ═══════════════════════════════════════════
-   3. ENCABEZADO
-   ═══════════════════════════════════════════ */
 .encabezado {
-    background: linear-gradient(135deg, #1f64b5 0%, #174d8c 100%);
-    color: var(--blanco);
+    background: linear-gradient(120deg, var(--azul), var(--lavanda));
+    border-bottom: 1px solid var(--borde);
     padding: 32px 20px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .contenido-encabezado {
@@ -51,60 +45,55 @@ h1, h2 {
 }
 
 .etiqueta {
+    color: var(--lavanda-texto);
     font-size: 13px;
-    letter-spacing: 3px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    opacity: 0.85;
     margin-bottom: 6px;
 }
 
 .encabezado h1 {
-    color: var(--blanco);
-    font-size: 32px;
-    letter-spacing: 2px;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    letter-spacing: 0.05em;
     margin-bottom: 6px;
 }
 
-.encabezado p {
+.encabezado p:not(.etiqueta) {
+    color: var(--texto-secundario);
     font-size: 15px;
-    opacity: 0.9;
 }
 
-/* ═══════════════════════════════════════════
-   4. CONTENEDOR Y TARJETAS
-   ═══════════════════════════════════════════ */
 .contenedor {
     max-width: 1100px;
     margin: 32px auto;
     padding: 0 20px;
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 360px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
 }
 
 .tarjeta {
+    min-width: 0;
     background-color: var(--blanco);
-    border-radius: 10px;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
     padding: 24px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 8px 24px rgb(41 54 79 / 7%);
 }
 
 .tarjeta h2 {
     font-size: 20px;
     margin-bottom: 6px;
-    color: #1a1a1a;
 }
 
 .descripcion {
     font-size: 14px;
-    color: #777;
+    color: var(--texto-secundario);
     margin-bottom: 18px;
 }
 
-/* ═══════════════════════════════════════════
-   5. FORMULARIO DE REGISTRO
-   ═══════════════════════════════════════════ */
 .campo {
     margin-bottom: 16px;
 }
@@ -114,238 +103,206 @@ h1, h2 {
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 6px;
-    color: #333;
 }
 
 .campo input {
     width: 100%;
     padding: 10px 12px;
+    font: inherit;
     font-size: 14px;
-    border: 1px solid var(--gris-borde);
-    border-radius: 6px;
+    color: var(--texto);
+    background-color: var(--blanco);
+    border: 1px solid #929fbe;
+    border-radius: 8px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    font-family: inherit;
-    background-color: #fff;
 }
 
 .campo input:focus {
-    outline: none;
-    border-color: var(--azul);
-    box-shadow: 0 0 0 3px rgba(31, 100, 181, 0.15);
+    outline: 2px solid transparent;
+    border-color: var(--foco);
+    box-shadow: 0 0 0 3px rgb(82 109 165 / 20%);
 }
 
-/* Solo el botón del formulario de registro */
-.formulario form button[type="submit"] {
-    width: 100%;
-    padding: 11px;
-    background-color: var(--azul);
-    color: var(--blanco);
-    border: none;
-    border-radius: 6px;
-    font-size: 15px;
+.formulario button[type="submit"],
+.btn-cancelar,
+.btn-editar,
+.btn-eliminar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    font-family: inherit;
 }
 
-.formulario form button[type="submit"]:hover {
+.formulario button[type="submit"],
+.btn-cancelar {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+}
+
+.formulario button[type="submit"] {
+    background-color: var(--azul);
+    color: var(--azul-texto);
+}
+
+.formulario button[type="submit"]:hover {
     background-color: var(--azul-hover);
 }
 
-/* ═══════════════════════════════════════════
-   6. MENSAJES
-   ═══════════════════════════════════════════ */
+.btn-editar,
+.btn-eliminar {
+    padding: 6px 10px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.btn-editar,
+.btn-cancelar {
+    background-color: var(--lavanda);
+    color: var(--lavanda-texto);
+}
+
+.btn-editar:hover,
+.btn-cancelar:hover {
+    background-color: var(--lavanda-hover);
+}
+
+.btn-eliminar {
+    background-color: var(--rosa);
+    color: var(--rosa-texto);
+}
+
+.btn-eliminar:hover {
+    background-color: var(--rosa-hover);
+}
+
+.formulario button[type="submit"]:focus-visible,
+.btn-cancelar:focus-visible,
+.btn-editar:focus-visible,
+.btn-eliminar:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+}
+
 .mensaje {
     padding: 10px 14px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 14px;
     margin-bottom: 16px;
     border-left: 4px solid transparent;
 }
 
+.mensaje.correcto,
+.estado.disponible {
+    background-color: var(--menta);
+    color: var(--menta-texto);
+}
+
+.mensaje.error,
+.estado.agotado {
+    background-color: var(--rosa);
+    color: var(--rosa-texto);
+}
+
 .mensaje.correcto {
-    background-color: #e6ffec;
-    color: #0a6b2d;
-    border-left-color: var(--verde);
+    border-left-color: #5b9c7c;
 }
 
 .mensaje.error {
-    background-color: #ffe6e6;
-    color: #b00020;
-    border-left-color: var(--rojo);
+    border-left-color: #b66d89;
 }
 
-/* ═══════════════════════════════════════════
-   7. TABLA
-   ═══════════════════════════════════════════ */
 .tabla-contenedor {
+    max-width: 100%;
     overflow-x: auto;
-    border-radius: 8px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
 }
 
 table {
     width: 100%;
+    min-width: 460px;
     border-collapse: collapse;
     font-size: 14px;
 }
 
 thead {
-    background-color: #f0f4f9;
+    background-color: #eef1fc;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--borde);
 }
 
 th {
     text-align: left;
-    padding: 12px 10px;
     font-weight: 600;
-    color: #333;
-    border-bottom: 2px solid var(--gris-borde);
     white-space: nowrap;
 }
 
 td {
-    padding: 12px 10px;
-    border-bottom: 1px solid var(--gris-borde);
     vertical-align: middle;
 }
 
-tbody tr:hover {
-    background-color: #f9fbfd;
+td:nth-child(2) {
+    overflow-wrap: anywhere;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover,
+tbody tr:focus-within {
+    background-color: #f5f7ff;
 }
 
 .sin-registros {
     text-align: center;
-    color: #999;
+    color: var(--texto-secundario);
     padding: 24px;
     font-style: italic;
 }
 
-/* ═══════════════════════════════════════════
-   8. ETIQUETAS DE ESTADO
-   ═══════════════════════════════════════════ */
 .estado {
     display: inline-block;
     padding: 4px 10px;
-    border-radius: 12px;
+    border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
 }
 
-.estado.disponible {
-    background-color: #e6ffec;
-    color: #0a6b2d;
-}
-
-.estado.agotado {
-    background-color: #ffe6e6;
-    color: #b00020;
-}
-
-/* ═══════════════════════════════════════════
-   9. ACCIONES (celda con botones editar/eliminar)
-   ═══════════════════════════════════════════ */
 .acciones {
     display: inline-flex;
     gap: 6px;
     align-items: center;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
 }
 
-/* El form del botón eliminar no debe romper el flex */
-.acciones form.form-eliminar {
-    display: inline;
+.acciones .form-eliminar {
     margin: 0;
-    padding: 0;
-    width: auto;
 }
 
-/* ─── Botón Editar ─── */
-.btn-editar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background-color: var(--azul);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-    white-space: nowrap;
-}
-
-.btn-editar:hover {
-    background-color: var(--azul-hover);
-}
-
-.btn-editar:active {
-    transform: scale(0.97);
-}
-
-/* ─── Botón Eliminar ─── */
-.btn-eliminar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background-color: var(--rojo);
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.1s ease;
-    white-space: nowrap;
-    font-family: inherit;
-}
-
-.btn-eliminar:hover {
-    background-color: var(--rojo-hover);
-}
-
-.btn-eliminar:active {
-    transform: scale(0.97);
-}
-
-/* Fuerza mayor especificidad para el botón eliminar dentro del form */
-form.form-eliminar button.btn-eliminar {
-    background-color: var(--rojo);
-    color: #fff;
-    width: auto;
-}
-
-form.form-eliminar button.btn-eliminar:hover {
-    background-color: var(--rojo-hover);
-}
-
-/* ═══════════════════════════════════════════
-   10. FOOTER
-   ═══════════════════════════════════════════ */
 footer {
     text-align: center;
     padding: 20px;
     font-size: 13px;
-    color: #888;
+    color: var(--texto-secundario);
     margin-top: 40px;
 }
 
-/* ═══════════════════════════════════════════
-   11. RESPONSIVE
-   ═══════════════════════════════════════════ */
 @media (max-width: 850px) {
     .contenedor {
-        grid-template-columns: 1fr;
-    }
-
-    .encabezado h1 {
-        font-size: 24px;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .acciones {
@@ -360,21 +317,33 @@ footer {
     }
 }
 
-.btn-cancelar{
-    background-color: var(--rojo);
-    width: 100%;
-    padding: 11px;
-    color: var(--blanco);
-    border: none;
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    font-family: inherit;
-    text-decoration:none;
+@media (max-width: 520px) {
+    .contenedor {
+        margin: 20px auto;
+        padding: 0 12px;
+        gap: 16px;
+    }
+
+    .tarjeta {
+        padding: 16px;
+    }
+
+    .campo input {
+        font-size: 16px;
+    }
+
+    th,
+    td {
+        padding: 10px 8px;
+    }
 }
 
-.btn-cancelar:hover{
-    background-color: var(--rojo-hover);
+@media (prefers-reduced-motion: reduce) {
+    .campo input,
+    .formulario button[type="submit"],
+    .btn-cancelar,
+    .btn-editar,
+    .btn-eliminar {
+        transition: none;
+    }
 }
