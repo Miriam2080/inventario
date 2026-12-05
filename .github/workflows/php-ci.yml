@@ -87,7 +87,7 @@ jobs:
           cp -r css src publicar/
 
       - name: Subir archivos a InfinityFree
-        uses: SamKirkland/FTP-Deploy-Action@v4.0
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
