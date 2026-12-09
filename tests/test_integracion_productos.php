@@ -1,51 +1,153 @@
 <?php
+
 $conexion = null;
-$codigoSalida = 0;
+$correctas = 0;
+$fallidas = 0;
+
+function comprobar($descripcion, $resultado)
+{
+    global $correctas, $fallidas;
+
+    if ($resultado) {
+        echo "PASS - $descripcion" . PHP_EOL;
+        $correctas++;
+    } else {
+        echo "FAIL - $descripcion" . PHP_EOL;
+        $fallidas++;
+    }
+}
+
 try {
     require __DIR__ . '/conexion_pruebas.php';
-    echo "Conectado: Se conectó a la base inventarioPruebas." . PHP_EOL;
+
+    echo "Conexion exitosa a la base de datos." . PHP_EOL;
+
     $conexion->beginTransaction();
-    $nombre = 'Prueba';
-    $cantidad = 5;
+
+    echo PHP_EOL;
+    echo "----- PRUEBAS DE INTEGRACION -----" . PHP_EOL;
+
+    // PRUEBA 1: Registrar producto con precio.
     $consulta = $conexion->prepare(
-        'INSERT INTO productos (nombre, cantidad)
-         VALUES (:nombre, :cantidad)'
+        'INSERT INTO productos (nombre, cantidad, precio)
+         VALUES (:nombre, :cantidad, :precio)'
     );
+
     $consulta->execute([
-        'nombre' => $nombre,
-        'cantidad' => $cantidad
+        'nombre' => 'Producto de prueba',
+        'cantidad' => 10,
+        'precio' => '50.00'
     ]);
+
     $id = $conexion->lastInsertId();
-    echo "Correcto: inserción realizada. ID: $id" . PHP_EOL;
-    
-    
+
+    comprobar(
+        'PI-01: Registrar producto con precio',
+        (int) $id > 0 && $consulta->rowCount() === 1
+    );
+
+    // PRUEBA 2: Consultar los datos registrados.
     $consulta = $conexion->prepare(
-    'SELECT nombre, cantidad
-     FROM productos
-     WHERE id = :id'
+        'SELECT nombre, cantidad, precio
+         FROM productos WHERE id = :id'
     );
 
     $consulta->execute(['id' => $id]);
+
     $producto = $consulta->fetch();
 
-    if (
-        $producto !== false
-        && $producto['nombre'] === $nombre
-        && (int) $producto['cantidad'] === $cantidad
-    ) {
-    echo "CORRECTO: nombre y cantidad coinciden." . PHP_EOL;
-    } else {
-        echo "ERROR: producto no encontrado o datos diferentes."
-            . PHP_EOL;
-        $codigoSalida = 1;
-    }
-} catch (PDOException $error) {
+    comprobar(
+        'PI-02: Consultar producto y verificar precio',
+        $producto !== false &&
+        $producto['nombre'] === 'Producto de prueba' &&
+        (int) $producto['cantidad'] === 10 &&
+        (string) $producto['precio'] === '50.00'
+    );
+
+    // PRUEBA 3: Actualizar el precio.
+    $consulta = $conexion->prepare(
+        'UPDATE productos SET precio = :precio
+         WHERE id = :id'
+    );
+
+    $consulta->execute([
+        'precio' => '75.00',
+        'id' => $id
+    ]);
+
+    $consulta = $conexion->prepare(
+        'SELECT precio FROM productos WHERE id = :id'
+    );
+
+    $consulta->execute(['id' => $id]);
+
+    comprobar(
+        'PI-03: Actualizar precio del producto',
+        (string) $consulta->fetchColumn() === '75.00'
+    );
+
+    // PRUEBA 4: Almacenar un precio decimal.
+    $consulta = $conexion->prepare(
+        'UPDATE productos SET precio = :precio
+         WHERE id = :id'
+    );
+
+    $consulta->execute([
+        'precio' => '99.99',
+        'id' => $id
+    ]);
+
+    $consulta = $conexion->prepare(
+        'SELECT precio FROM productos WHERE id = :id'
+    );
+
+    $consulta->execute(['id' => $id]);
+
+    comprobar(
+        'PI-04: Almacenar precio con dos decimales',
+        (string) $consulta->fetchColumn() === '99.99'
+    );
+
+    // PRUEBA 5: Eliminar el producto registrado.
+    $consulta = $conexion->prepare(
+        'DELETE FROM productos WHERE id = :id'
+    );
+
+    $consulta->execute(['id' => $id]);
+
+    $eliminados = $consulta->rowCount();
+
+    $consulta = $conexion->prepare(
+        'SELECT COUNT(*) FROM productos WHERE id = :id'
+    );
+
+    $consulta->execute(['id' => $id]);
+
+    comprobar(
+        'PI-05: Eliminar producto con precio',
+        $eliminados === 1 &&
+        (int) $consulta->fetchColumn() === 0
+    );
+
+} catch (Throwable $error) {
+
     echo "ERROR: " . $error->getMessage() . PHP_EOL;
-    $codigoSalida = 1;
+    $fallidas++;
+
 } finally {
+
     if ($conexion !== null && $conexion->inTransaction()) {
         $conexion->rollBack();
-        echo "Limpieza: inserción eliminada." . PHP_EOL;
+
+        echo PHP_EOL;
+        echo "Limpieza: transaccion revertida." . PHP_EOL;
     }
 }
-exit($codigoSalida);
+
+echo PHP_EOL;
+echo "------- RESUMEN -------" . PHP_EOL;
+echo "Total ejecutadas: " . ($correctas + $fallidas) . PHP_EOL;
+echo "Correctas: $correctas" . PHP_EOL;
+echo "Fallidas: $fallidas" . PHP_EOL;
+
+exit($fallidas === 0 && $correctas === 5 ? 0 : 1);
