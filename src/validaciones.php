@@ -22,6 +22,33 @@ function validarCantidadProducto($cantidad): bool
     ) !== false;
 }
 
+function validarPrecioProducto($precio): bool
+{
+    if (!is_string($precio) && !is_int($precio)) {
+        return false;
+    }
+
+    $precio = (string) $precio;
+
+    if (!preg_match('/\A([0-9]+)(?:\.([0-9]{1,2}))?\z/', $precio, $partes)) {
+        return false;
+    }
+
+    $parteEntera = ltrim($partes[1], '0');
+    $parteEntera = $parteEntera === '' ? '0' : $parteEntera;
+    $parteDecimal = $partes[2] ?? '';
+
+    if ($parteEntera === '0' && ($parteDecimal === '' || (int) $parteDecimal === 0)) {
+        return false;
+    }
+
+    if (strlen($parteEntera) > 8) {
+        return false;
+    }
+
+    return strlen($parteEntera) < 8 || $parteEntera <= '99999999';
+}
+
 
 function validarIdProducto($id): bool
 {

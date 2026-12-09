@@ -11,12 +11,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $id = $_POST['id'] ?? '';
 $nombre = $_POST['nombre'] ?? '';
 $cantidad = $_POST['cantidad'] ?? '';
+$precio = $_POST['precio'] ?? '';
 
-if (!validarIdProducto($id) || !is_string($nombre)) {
+if (!validarIdProducto($id) || !is_string($nombre) || !is_string($precio)) {
     header('Location: index.php?estado=error_actualizar');
     exit;
 }
 $nombre = trim($nombre);
+$precio = trim($precio);
 if (!validarNombreProducto($nombre)) {
     header('Location: index.php?estado=nombre_invalido');
     exit;
@@ -30,6 +32,11 @@ if (!(is_string($cantidad) || is_int($cantidad))
     exit;
 }
 
+if (!validarPrecioProducto($precio)) {
+    header('Location: index.php?estado=precio_invalido');
+    exit;
+}
+
 try {
     $consulta = $conexion->prepare('SELECT id FROM productos WHERE id = ?');
     $consulta->execute([(int) $id]);
@@ -38,9 +45,9 @@ try {
         exit;
     }
     $consulta = $conexion->prepare(
-        'UPDATE productos SET nombre = ?, cantidad = ? WHERE id = ?'
+        'UPDATE productos SET nombre = ?, cantidad = ?, precio = ? WHERE id = ?'
     );
-    $consulta->execute([$nombre, (int) $cantidad, (int) $id]);
+    $consulta->execute([$nombre, (int) $cantidad, $precio, (int) $id]);
 } catch (PDOException $error) {
     error_log('Error al actualizar producto: ' . $error->getMessage());
     header('Location: index.php?estado=error_bd');

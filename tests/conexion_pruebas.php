@@ -1,6 +1,6 @@
 <?php
 
-$servidor = getenv('DB_HOST') ?: 'localhost';
+$servidor = getenv('DB_HOST') ?: '127.0.0.1';
 $baseDatos = getenv('DB_NAME') ?: 'inventariopruebas';
 $usuario = getenv('DB_USER') ?: 'root';
 

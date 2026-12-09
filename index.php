@@ -10,7 +10,7 @@ $estado = $_GET['estado'] ?? '';
 // ─────────────────────────────────────────────
 try {
     $consulta = $conexion->query(
-        'SELECT id, nombre, cantidad, fecharegistro
+        'SELECT id, nombre, cantidad, precio, fecharegistro
          FROM productos
          ORDER BY id ASC'
     );
@@ -28,7 +28,7 @@ try {
 
 // Errores detallados (vienen del procesar.php)
 $error = $_SESSION['error'] ?? null;
-$old   = $_SESSION['old']   ?? ['nombre' => '', 'cantidad' => ''];
+$old   = $_SESSION['old']   ?? ['nombre' => '', 'cantidad' => '', 'precio' => ''];
 
 // Limpiar para que no se repitan al recargar
 unset($_SESSION['error'], $_SESSION['old']);
@@ -57,7 +57,7 @@ unset($_SESSION['error'], $_SESSION['old']);
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre del producto y su cantidad.
+                Escriba el nombre, la cantidad y el precio unitario del producto.
             </p>
 
             <?php // ── Mensajes de éxito ── 
@@ -100,6 +100,10 @@ unset($_SESSION['error'], $_SESSION['old']);
                 <div class="mensaje error">
                     La cantidad debe ser mayor a 0.
                 </div>
+            <?php elseif ($estado === 'precio_invalido'): ?>
+                <div class="mensaje error">
+                    El precio debe ser mayor a cero y tener hasta dos decimales, sin exceder $99,999,999.99.
+                </div>
             <?php elseif ($estado === 'error_bd'): ?>
                 <div class="mensaje error">
                     Ocurrió un error con la base de datos.
@@ -140,6 +144,19 @@ unset($_SESSION['error'], $_SESSION['old']);
                         required>
                 </div>
 
+                <div class="campo">
+                    <label for="precio">Precio unitario (MXN)</label>
+                    <input
+                        type="number"
+                        id="precio"
+                        name="precio"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Ejemplo: 25.50"
+                        value="<?php echo htmlspecialchars($old['precio'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                        required>
+                </div>
+
                 <button type="submit">Registrar producto</button>
             </form>
         </section>
@@ -161,6 +178,7 @@ unset($_SESSION['error'], $_SESSION['old']);
                             <th>ID</th>
                             <th>Producto</th>
                             <th>Cantidad</th>
+                            <th>Precio</th>
                             <th>Estado</th>
                             <th>Fecha</th>
                             <th>Acciones</th>
@@ -170,7 +188,7 @@ unset($_SESSION['error'], $_SESSION['old']);
                     <tbody>
                         <?php if (count($productos) === 0): ?>
                             <tr>
-                                <td colspan="6" class="sin-registros">
+                                <td colspan="7" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
                             </tr>
@@ -188,6 +206,14 @@ unset($_SESSION['error'], $_SESSION['old']);
                                         'UTF-8'
                                     );
                                     ?>
+                                </td>
+
+                                <td>
+                                    <?php if ($producto['precio'] === null): ?>
+                                        Sin precio
+                                    <?php else: ?>
+                                        $<?php echo number_format((float) $producto['precio'], 2, '.', ','); ?>
+                                    <?php endif; ?>
                                 </td>
 
                                 <td>
