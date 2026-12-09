@@ -1,7 +1,11 @@
-name: Pruebas automatizadas - Inventario
+
+name: Inventario - Pruebas y despliegue automático
 
 on:
   push:
+    branches:
+      - main
+
   pull_request:
     branches:
       - main
@@ -10,7 +14,12 @@ permissions:
   contents: read
 
 jobs:
+
+  # ==========================================
+  # TRABAJO 1: PRUEBAS AUTOMATIZADAS
+  # ==========================================
   pruebas:
+    name: Pruebas unitarias e integración
     runs-on: ubuntu-latest
 
     services:
@@ -36,19 +45,24 @@ jobs:
       DB_PASSWORD: clave_pruebas
 
     steps:
+
+      # Descargar el código del repositorio
       - name: Descargar código
         uses: actions/checkout@v4
 
+      # Configurar PHP y extensiones necesarias
       - name: Configurar PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           extensions: pdo_mysql, mbstring
 
-      - name: Verificar sintaxis
+      # Comprobar sintaxis de todos los archivos PHP
+      - name: Verificar sintaxis PHP
         run: |
           find . -type f -name "*.php" -print0 | xargs -0 -n1 php -l
 
+      # Preparar la base de datos temporal de pruebas
       - name: Crear tabla de pruebas
         env:
           MYSQL_PWD: ${{ env.DB_PASSWORD }}
@@ -58,26 +72,34 @@ jobs:
             --user="$DB_USER" \
             "$DB_NAME" < tests/estructura_pruebas.sql
 
+      # Ejecutar las pruebas unitarias de Sherlyn
       - name: Ejecutar pruebas unitarias
         run: php tests/test_validaciones.php
 
-      - name: Ejecutar prueba de integración
+      # Ejecutar las pruebas de integración de Alfredo
+      - name: Ejecutar pruebas de integración
         run: php tests/test_integracion_productos.php
 
-
-    
+  # ==========================================
+  # TRABAJO 2: DESPLIEGUE ORIGINAL DE MIRIAM
+  # ==========================================
   despliegue:
-    name: Publicar en InfinityFree
+    name: Publicar en InfinityFree - Miriam
+
     needs: pruebas
+
+    # Publicar únicamente después de un push a main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
     runs-on: ubuntu-latest
 
     concurrency:
-      group: despliegue-infinityfree
+      group: despliegue-infinityfree-miriam
       cancel-in-progress: false
 
     steps:
-      - name: Descargar codigo
+
+      - name: Descargar código aprobado
         uses: actions/checkout@v4
 
       - name: Preparar archivos para publicar
@@ -86,12 +108,56 @@ jobs:
           cp index.php guardar.php editar.php actualizar.php eliminar.php publicar/
           cp -r css src publicar/
 
-      - name: Subir archivos a InfinityFree
+      - name: Subir archivos a InfinityFree de Miriam
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          local-dir: ./publicar/
+          server-dir: /htdocs/
+          dangerous-clean-slate: false
+
+  # ==========================================
+  # TRABAJO 3: DESPLIEGUE AL HOSTING DE JOSE
+  # ==========================================
+  despliegue_jose:
+    name: Publicar en InfinityFree - Jose
+
+    needs: pruebas
+
+    # Publicar solamente cuando los cambios
+    # se integren a la rama principal
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: despliegue-infinityfree-jose
+      cancel-in-progress: false
+
+    steps:
+
+      - name: Descargar código aprobado
+        uses: actions/checkout@v4
+
+      # Preparar los archivos de la aplicación
+      # sin sobrescribir la conexión MySQL del hosting
+      - name: Preparar archivos para publicar
+        run: |
+          mkdir -p publicar
+          cp index.php guardar.php editar.php actualizar.php eliminar.php publicar/
+          cp -r css src publicar/
+
+      # Publicación en la cuenta de InfinityFree de Jose
+      - name: Subir archivos a InfinityFree de Jose
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER_JOSE }}
+          username: ${{ secrets.FTP_USERNAME_JOSE }}
+          password: ${{ secrets.FTP_PASSWORD_JOSE }}
           protocol: ftp
           port: 21
           local-dir: ./publicar/
