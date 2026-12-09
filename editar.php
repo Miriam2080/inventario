@@ -11,7 +11,7 @@ if (!validarIdProducto($id)) {
 }
 
 $consulta = $conexion->prepare(
-    'SELECT id, nombre, cantidad
+    'SELECT id, nombre, cantidad, precio
      FROM productos
      WHERE id = ?'
 );
@@ -58,7 +58,7 @@ if (!$producto) {
             <h2>Editar producto</h2>
 
             <p class="descripcion">
-                Modifica el nombre o la cantidad del producto.
+                Modifica el nombre, la cantidad o el precio del producto.
             </p>
 
             <form action="actualizar.php" method="POST">
@@ -100,6 +100,23 @@ if (!$producto) {
                         max="2147483647"
                         step="1"
                         value="<?php echo $producto['cantidad']; ?>"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="precio">
+                        Precio unitario (MXN)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="precio"
+                        name="precio"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Ejemplo: 25.50"
+                        value="<?php echo htmlspecialchars((string) ($producto['precio'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"
                         required
                     >
                 </div>

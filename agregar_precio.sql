@@ -1,0 +1,3 @@
+ALTER TABLE productos
+ADD COLUMN precio DECIMAL(10,2) NULL
+AFTER cantidad;
