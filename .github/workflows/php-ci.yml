@@ -121,10 +121,10 @@ jobs:
           dangerous-clean-slate: false
 
   # ==========================================
-  # TRABAJO 3: DESPLIEGUE AL HOSTING DE JOSE
+  # TRABAJO 3: DESPLIEGUE AL HOSTING DE JOAN
   # ==========================================
-  despliegue_jose:
-    name: Publicar en InfinityFree - Jose
+  despliegue_joan:
+    name: Publicar en InfinityFree - Joan
 
     needs: pruebas
 
@@ -135,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
 
     concurrency:
-      group: despliegue-infinityfree-jose
+      group: despliegue-infinityfree-joan
       cancel-in-progress: false
 
     steps:
@@ -151,13 +151,13 @@ jobs:
           cp index.php guardar.php editar.php actualizar.php eliminar.php publicar/
           cp -r css src publicar/
 
-      # Publicación en la cuenta de InfinityFree de Jose
-      - name: Subir archivos a InfinityFree de Jose
+      # Publicación en la cuenta de InfinityFree de Joan
+      - name: Subir archivos a InfinityFree de Joan
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
-          server: ${{ secrets.FTP_SERVER_JOSE }}
-          username: ${{ secrets.FTP_USERNAME_JOSE }}
-          password: ${{ secrets.FTP_PASSWORD_JOSE }}
+          server: ${{ secrets.FTP_SERVER_JOAN }}
+          username: ${{ secrets.FTP_USERNAME_JOAN }}
+          password: ${{ secrets.FTP_PASSWORD_JOAN }}
           protocol: ftp
           port: 21
           local-dir: ./publicar/
